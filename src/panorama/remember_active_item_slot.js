@@ -253,7 +253,13 @@
     S.store.panel = p;
     css(p, { width: "2px", height: "2px", opacity: "0.01" });
     try { p.SetAttributeString("hittest", "false"); } catch (e) {}
-    $.RegisterEventHandler("HTMLTitle", p, function (a, b) { storeReply(typeof b === "string" ? b : a); });
+    // A CitadelHTMLPanel with keyboard focus swallows Esc and Enter, which can leave the player stuck in
+    // the shop. Never accept focus, release it after every page load, and if it somehow has focus
+    // anyway, let Esc / Enter hand it straight back.
+    try { p.SetAcceptsFocus(false); } catch (e2) {}
+    try { p.SetAttributeString("acceptsfocus", "false"); } catch (e3) {}
+    ["key_escape", "key_enter", "key_pad_enter"].forEach(function (k) { try { $.RegisterKeyBind(p, k, releaseFocus); } catch (e4) {} });
+    $.RegisterEventHandler("HTMLTitle", p, function (a, b) { releaseFocus(); storeReply(typeof b === "string" ? b : a); });
     S.store.state = "loading";
     storeSend("get", null);
   }
@@ -264,6 +270,14 @@
     st.inflight = { n: ++st.seq, op: op, at: now() };
     try { st.panel.SetURL(D.storeUrl + "#" + encodeURIComponent(JSON.stringify({ s: st.session, n: st.seq, op: op, d: data }))); }
     catch (e) { storeFail("SetURL failed"); }
+    releaseFocus();
+    $.Schedule(0.3, releaseFocus); // page loads are asynchronous: release again once it has run
+    $.Schedule(1.5, releaseFocus);
+  }
+  function releaseFocus() {
+    var p = S.store.panel;
+    if (!valid(p)) return;
+    try { $.DispatchEvent("DropInputFocus", p); } catch (e) {}
   }
   function storeFail(why) {
     if (S.store.state === "fail") return;
