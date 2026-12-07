@@ -1,6 +1,6 @@
 {
   "name": "remember-active-item-slot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Deadlock mod: remembers which key each active item goes on and puts it there when you buy it.",
   "scripts": {
