@@ -52,6 +52,17 @@
   function css(p, o) { if (p) for (var k in o) { try { p.style[k] = o[k]; } catch (e) {} } return p; }
   function on(p, ev, fn) { try { p.SetPanelEvent(ev, fn); } catch (e) {} }
   function keyName(slot) { return S.keys[slot]; }
+  // Short form for the small key buttons: SHIFT+K -> S+K, MOUSE4 -> M4, SPACE -> SPC.
+  var SHORT = { SHIFT: "S", CTRL: "C", CONTROL: "C", ALT: "A", SPACE: "SPC", MOUSE: "M", ENTER: "ENT", TAB: "TAB", CAPSLOCK: "CAPS", BACKSPACE: "BKSP" };
+  function keyShort(slot) {
+    var k = String(S.keys[slot] || "");
+    var parts = k.split("+").map(function (p) {
+      var m = /^MOUSE ?(\d)$/.exec(p);
+      return m ? "M" + m[1] : SHORT[p] || p;
+    });
+    var t = parts.join("+");
+    return t.length > 4 ? t.slice(0, 4) : t;
+  }
   function itemName(id) { return ITEM[id] ? ITEM[id].name : id; }
 
   // "s2r://panorama/images/items/vitality/debuff_remover_psd.vtex" -> "items/vitality/debuff_remover"
@@ -68,6 +79,8 @@
     if (!s) { try { s = img.GetImage() || ""; } catch (e2) {} }
     if (!s) { try { s = img.GetAttributeString("src", "") || ""; } catch (e3) {} }
     if (!s) { try { s = img.style.backgroundImage || ""; } catch (e4) {} }
+    if (!s) { try { s = img.style["background-image"] || ""; } catch (e5) {} }
+    if (!s) { try { s = img.GetAttributeString("background-image", "") || ""; } catch (e6) {} }
     return String(s || "");
   }
   // Active item shown inside a panel: an icon we know, or else its name label.
@@ -122,9 +135,9 @@
     var name = (img ? imageSrc(img) : "").replace(/\\/g, "/").split("/").pop()
       .replace(/["')].*$/, "").replace(/\.(vsvg|vtex|svg|png|psd)(_c)?$/i, "").replace(/_(psd|png|svg)$/i, "")
       .replace(/^(icon_|glyph_|key_|keyboard_|kb_)/i, "");
-    if (!name) return "";
+    if (!name) return find(g, "MouseButtonImage") ? "MOUSE" : "";
     var m = /mouse_?(\d)/i.exec(name);
-    if (m) return "M" + m[1];
+    if (m) return "MOUSE" + m[1];
     if (/wheel_?up/i.test(name)) return "MWUP";
     if (/wheel_?down/i.test(name)) return "MWDN";
     return name.replace(/_/g, " ").toUpperCase().slice(0, 6);
@@ -297,6 +310,58 @@
   }
   function setText(b, t) { var l = kids(b)[0]; if (l) l.text = t; }
 
+  // Key buttons show the game's own key glyph when possible: a CitadelBinding for a slot's input action
+  // draws whatever that slot is bound to (letters, mouse buttons, modifiers) and follows rebinds. The
+  // action name isn't documented, so a few candidates are probed on visible (transparent) panels
+  // after start; the first that builds a glyph is used. Otherwise buttons keep short text labels.
+  var GLYPH_ACTIONS = ["Item", "ActiveItem", "UseItem", "ItemSlot", "Item_"];
+  var glyph = { action: null, done: false, probes: [] };
+  var keyButtons = [];
+  function keyButton(parent, slot, fn, style) {
+    var b = button(parent, keyShort(slot), fn, style);
+    keyButtons.push({ b: b, slot: slot });
+    if (glyph.action) addGlyph(b, slot);
+    return b;
+  }
+  function makeBinding(parent, action) {
+    var g = null;
+    try { g = $.CreatePanel("CitadelBinding", parent, "", { action: action, show_single_bind: "true", compact: "true" }); } catch (e) {}
+    if (g) { try { g.SetAttributeString("hittest", "false"); } catch (e2) {} }
+    return g;
+  }
+  function addGlyph(b, slot) {
+    var g = makeBinding(b, glyph.action + (slot + 1));
+    if (!g) return;
+    css(g, { horizontalAlign: "center", verticalAlign: "center" });
+    css(kids(b)[0], { visibility: "collapse" });
+  }
+  function glyphBuilt(g) {
+    var m = find(g, "MainGlyph");
+    if (valid(m) && kids(m).length > 0) return true;
+    var l = find(g, "KeyboardLetter"); var t = ""; try { t = l ? String(l.text || "") : ""; } catch (e) {}
+    return !!t;
+  }
+  function startGlyphProbe() {
+    var box = create("Panel", topRoot(), "RAISGlyphProbe");
+    css(box, { opacity: "0.01", flowChildren: "right", horizontalAlign: "left", verticalAlign: "top" });
+    try { box.SetAttributeString("hittest", "false"); } catch (e) {}
+    GLYPH_ACTIONS.forEach(function (a) { var g = makeBinding(box, a + "1"); if (g) glyph.probes.push({ action: a, g: g }); });
+    $.Schedule(1.5, function () { checkGlyphProbe(false); });
+    $.Schedule(4, function () { checkGlyphProbe(true); });
+    glyph.box = box;
+  }
+  function checkGlyphProbe(final) {
+    if (glyph.done) return;
+    for (var i = 0; i < glyph.probes.length; i++) {
+      if (glyphBuilt(glyph.probes[i].g)) { glyph.action = glyph.probes[i].action; break; }
+    }
+    if (!glyph.action && !final) return;
+    glyph.done = true;
+    try { glyph.box.DeleteAsync(0); } catch (e) {}
+    if (glyph.action) { keyButtons.forEach(function (x) { addGlyph(x.b, x.slot); }); log("key glyphs: action " + glyph.action + "1-4"); }
+    else log("key glyphs unavailable; showing key names as text");
+  }
+
   function buildUi() {
     var top = topRoot();
     // Load the item icons up front so the list opens without a delay.
@@ -323,7 +388,7 @@
         var row = create("Panel", scroll); css(row, { width: "100%", flowChildren: "right", padding: "2px 0px" });
         var img = create("Image", row); if (img) { try { img.SetImage(iconPath(it)); } catch (e) {} css(img, { width: "26px", height: "26px", marginRight: "6px" }); }
         label(row, it.name, { color: COLORS.text, fontSize: "14px", width: "fill-parent-flow(1)", verticalAlign: "center" });
-        S.ui.rows[it.id] = [0, 1, 2, 3].map(function (slot) { return button(row, "", function () { togglePref(it.id, slot); }, { width: "34px" }); });
+        S.ui.rows[it.id] = [0, 1, 2, 3].map(function (slot) { return keyButton(row, slot, function () { togglePref(it.id, slot); }, { width: "34px", height: "26px" }); });
       });
     });
     var foot = create("Panel", list); css(foot, { width: "100%", flowChildren: "right-wrap", marginTop: "8px" });
@@ -373,7 +438,7 @@
   function refreshList() {
     if (!S.ui.list) return;
     Object.keys(S.ui.rows).forEach(function (id) {
-      S.ui.rows[id].forEach(function (b, slot) { setText(b, S.keys[slot]); css(b, { backgroundColor: S.prefs[id] === slot ? COLORS.on : COLORS.btn }); });
+      S.ui.rows[id].forEach(function (b, slot) { setText(b, keyShort(slot)); css(b, { backgroundColor: S.prefs[id] === slot ? COLORS.on : COLORS.btn }); });
     });
     setText(S.ui.clearBtn, now() - S.ui.confirmClear < 3 ? "Click again to clear" : "Clear all");
     setText(S.ui.stripBtn, "Hover strip: " + (S.strip ? "on" : "off"));
@@ -424,12 +489,12 @@
     q.panel = create("Panel", topRoot(), "RAISStrip");
     css(q.panel, { flowChildren: "right", backgroundColor: COLORS.bg, border: "1px solid #e3b35a88", borderRadius: "4px", padding: "3px", zIndex: "100", visibility: "collapse" });
     q.btns = [0, 1, 2, 3].map(function (slot) {
-      return button(q.panel, S.keys[slot], function () { if (q.item) togglePref(q.item, slot); }, { width: "30px", margin: "0px 1px", padding: "3px 0px" });
+      return keyButton(q.panel, slot, function () { if (q.item) togglePref(q.item, slot); }, { width: "30px", height: "26px", margin: "0px 1px", padding: "3px 0px" });
     });
   }
   function paintStrip() {
     var q = S.quick;
-    q.btns.forEach(function (b, slot) { setText(b, S.keys[slot]); css(b, { backgroundColor: q.item && S.prefs[q.item] === slot ? COLORS.on : COLORS.btn }); });
+    q.btns.forEach(function (b, slot) { setText(b, keyShort(slot)); css(b, { backgroundColor: q.item && S.prefs[q.item] === slot ? COLORS.on : COLORS.btn }); });
   }
   function placeStrip(card) {
     try {
@@ -464,7 +529,7 @@
       if (root.id !== "ActiveAbilitiesMenu") return;
       S.started = true;
       log("v" + D.version + " running");
-      storeStart(); buildUi(); buildStrip();
+      storeStart(); buildUi(); buildStrip(); startGlyphProbe();
     }
     storeTick();
     if (++ticks % 3 === 0) { readKeys(); showUi(); }
