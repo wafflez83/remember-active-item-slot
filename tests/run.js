@@ -29,7 +29,8 @@ class Panel {
   BHasClass(c) { return this.cls.has(c); }
   BAscendantHasClass(c) { for (let p = this.parent; p; p = p.parent) if (p.cls.has(c)) return true; return false; }
   SetPanelEvent(ev, fn) { this.events[ev] = fn; }
-  SetAttributeString() {}
+  SetAttributeString(k, v) { (this.attrs = this.attrs || {})[k] = v; }
+  SetAcceptsFocus(v) { this.acceptsFocus = v; }
   SetImage(s) { this.src = s; }
   DeleteAsync() { this.alive = false; if (this.parent) this.parent.kids = this.parent.kids.filter((k) => k !== this); }
   BHasHoverStyle() { return !!this.hoverMark; }
@@ -78,6 +79,7 @@ function makeWorld({ nativeGlyphs = false, serverBase = 4, accept = true, latenc
     shopIcons[it.name] = card;
   }
   const w = {
+    focusDrops: [],
     keyLabels: keys,
     t: 0, timers: [], logs: [], cmds: [], binds: [], titleHandlers: [], top, menu, btns, shop, shopIcons, disk,
     slots: ['', '', '', ''],
@@ -162,6 +164,7 @@ function makeWorld({ nativeGlyphs = false, serverBase = 4, accept = true, latenc
     RegisterEventHandler: (ev, panel, fn) => { if (ev === 'HTMLTitle') w.titleHandlers.push({ panel, fn }); },
     RegisterKeyBind: (scope, code, fn) => w.binds.push({ scope, code, fn }),
     DispatchEvent: (ev, cmd) => {
+      if (ev === 'DropInputFocus') { w.focusDrops.push(cmd); return; }
       if (ev !== 'CitadelConCommand') return;
       w.cmds.push(cmd);
       const m = /^swapactiveability (\d+) (\d+)$/.exec(cmd);
@@ -598,6 +601,22 @@ test('if glyphs don\'t render, buttons keep text; a mouse bind whose image can\'
   assert(w.strip().kids.every((b) => !b.kids.some((k) => k.paneltype === 'CitadelBinding')), 'failed glyphs removed');
   w.run(2);
   assert(w.logs.some((l) => /key glyphs unavailable/.test(l)));
+});
+
+test('the hidden save panel never keeps keyboard focus (it would swallow Esc and lock the shop)', () => {
+  const w = makeWorld();
+  w.start(); w.openShop(); w.run(1.2);
+  const store = w.top.FindChildTraverse('RAISStore');
+  assert.strictEqual(store.acceptsFocus, false, 'refuses focus');
+  assert.strictEqual(store.attrs.acceptsfocus, 'false');
+  const escBinds = w.binds.filter((b) => b.scope === store && b.code === 'key_escape');
+  assert.strictEqual(escBinds.length, 1, 'Esc on the panel hands focus back');
+  const before = w.focusDrops.length;
+  w.hover('Dispel Magic'); w.run(0.3); w.clickStrip('X'); w.run(2);  // a save reloads the page
+  assert(w.focusDrops.length - before >= 3, 'focus released after the save');
+  assert(w.focusDrops.every((p) => p === store));
+  escBinds[0].fn();
+  assert.strictEqual(w.focusDrops[w.focusDrops.length - 1], store);
 });
 
 let failed = 0;
