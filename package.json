@@ -1,0 +1,15 @@
+{
+  "name": "remember-active-item-slot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deadlock mod: remembers which key each active item goes on and puts it there when you buy it.",
+  "scripts": {
+    "build": "node tools/build.js",
+    "install-mod": "node tools/build.js --install",
+    "uninstall-mod": "node tools/build.js --uninstall",
+    "update-items": "node tools/update-items.js",
+    "test": "node tests/run.js"
+  },
+  "engines": { "node": ">=22.2" },
+  "license": "MIT"
+}

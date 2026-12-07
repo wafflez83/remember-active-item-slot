@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>RAIS|0|1|</title>
+<!--
+  Save page for the Remember Active Item Slot Deadlock mod, served by GitHub Pages.
+  The mod loads it in a hidden in-game browser panel to keep your saved slots in this page's
+  localStorage on your own PC. It makes no network requests and sends nothing anywhere.
+
+  mod -> page: URL hash  {"s":session,"n":seq,"op":"get"|"set"|"clear","d":data}
+  page -> mod: title     RAIS|<seq>|<1 ok, 0 error>|<json>
+-->
+</head>
+<body>
+<p>Save page for the Remember Active Item Slot (RAIS) Deadlock mod. Nothing to see here.</p>
+<script>
+(function () {
+  var KEY = "remember_active_item_slot";
+  var flip = 0;
+  function reply(n, ok, data) {
+    document.title = "RAIS|" + n + "|" + (ok ? 1 : 0) + "|" + data + (flip++ % 2 ? "" : " ");
+  }
+  function handle() {
+    var msg;
+    try { msg = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
+    var n = msg.n | 0;
+    try {
+      if (msg.op === "get") {
+        reply(n, true, localStorage.getItem(KEY) || "{}");
+      } else if (msg.op === "set") {
+        var text = JSON.stringify(msg.d || {});
+        if (text.length > 3500) throw new Error("too large");
+        localStorage.setItem(KEY, text);
+        reply(n, true, "{}");
+      } else if (msg.op === "clear") {
+        localStorage.removeItem(KEY);
+        reply(n, true, "{}");
+      }
+    } catch (e) {
+      reply(n, false, "{}");
+    }
+  }
+  window.addEventListener("hashchange", handle);
+  handle();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,499 @@
+[
+ {
+  "id": "upgrade_thermal_detonator",
+  "name": "Alchemical Fire",
+  "tier": 3,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/alchemical_fire",
+   "upgrades/mods_weapon/thermal_detonator"
+  ]
+ },
+ {
+  "id": "upgrade_arctic_blast",
+  "name": "Arctic Blast",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/arctic_blast",
+   "upgrades/mods_utility/ice_blast"
+  ]
+ },
+ {
+  "id": "upgrade_blood_tribute",
+  "name": "Blood Tribute",
+  "tier": 3,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/blood_tribute"
+  ]
+ },
+ {
+  "id": "upgrade_capacitor",
+  "name": "Capacitor",
+  "tier": 4,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/capacitor",
+   "upgrades/mods_weapon/electrified_bullets"
+  ]
+ },
+ {
+  "id": "upgrade_celestial_guidance",
+  "name": "Celestial Blessing",
+  "tier": 5,
+  "category": "Vitality",
+  "icons": [
+   "items/brawl/celestial_guidance",
+   "upgrades/mods_armor/debuff_reducer"
+  ]
+ },
+ {
+  "id": "upgrade_cold_front",
+  "name": "Cold Front",
+  "tier": 2,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/cold_front",
+   "upgrades/mods_utility/ice_blast"
+  ]
+ },
+ {
+  "id": "upgrade_colossus",
+  "name": "Colossus",
+  "tier": 4,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/colossus",
+   "upgrades/mods_armor/colossus"
+  ]
+ },
+ {
+  "id": "upgrade_non_player_bonus_sacrifice",
+  "name": "Cultist Sacrifice",
+  "tier": 3,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/cultist_sacrifice"
+  ]
+ },
+ {
+  "id": "upgrade_glitch",
+  "name": "Cursed Relic",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/curse",
+   "upgrades/mods_tech/glitch"
+  ]
+ },
+ {
+  "id": "upgrade_rupture",
+  "name": "Decay",
+  "tier": 3,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/decay",
+   "upgrades/mods_tech/rupture"
+  ]
+ },
+ {
+  "id": "upgrade_greater_withering_whip",
+  "name": "Disarming Hex",
+  "tier": 3,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/disarming_hex",
+   "upgrades/mods_tech/disarm"
+  ]
+ },
+ {
+  "id": "upgrade_reduce_debuff_duration",
+  "name": "Dispel Magic",
+  "tier": 3,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/debuff_remover",
+   "upgrades/mods_armor/debuff_remover"
+  ]
+ },
+ {
+  "id": "upgrade_divine_barrier",
+  "name": "Divine Barrier",
+  "tier": 4,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/divine_barrier",
+   "upgrades/mods_armor/savior"
+  ]
+ },
+ {
+  "id": "upgrade_ability_power_shard",
+  "name": "Echo Shard",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/echo_shard",
+   "upgrades/mods_tech/echo_shard"
+  ]
+ },
+ {
+  "id": "upgrade_self_bubble",
+  "name": "Ethereal Shift",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/ethereal_shift",
+   "items/spirit/ethereal_shift"
+  ]
+ },
+ {
+  "id": "upgrade_fleetfoot_boots",
+  "name": "Fleetfoot",
+  "tier": 2,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/fleetfoot",
+   "upgrades/mods_weapon/fleetfoot_boots"
+  ]
+ },
+ {
+  "id": "upgrade_focus_lens",
+  "name": "Focus Lens",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/focus_lens",
+   "upgrades/mods_tech/focused_silence"
+  ]
+ },
+ {
+  "id": "upgrade_fury_trance",
+  "name": "Fury Trance",
+  "tier": 3,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/fury_trance",
+   "upgrades/mods_weapon/vampiric_burst"
+  ]
+ },
+ {
+  "id": "upgrade_goose_egg",
+  "name": "Golden Goose Egg",
+  "tier": 1,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/goose_egg",
+   "upgrades/mods_tech/tech_damage"
+  ]
+ },
+ {
+  "id": "upgrade_grit",
+  "name": "Grit",
+  "tier": 1,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/grit",
+   "upgrades/mods_armor/bullet_shield"
+  ]
+ },
+ {
+  "id": "upgrade_guardian_ward",
+  "name": "Guardian Ward",
+  "tier": 2,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/guardian_ward",
+   "upgrades/mods_armor/savior"
+  ]
+ },
+ {
+  "id": "upgrade_health_nova",
+  "name": "Healing Nova",
+  "tier": 3,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/healing_nova",
+   "upgrades/mods_utility/health_nova"
+  ]
+ },
+ {
+  "id": "upgrade_health_stimpak",
+  "name": "Healing Rite",
+  "tier": 1,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/healing_rite",
+   "upgrades/mods_armor/stimpak"
+  ]
+ },
+ {
+  "id": "upgrade_dps_aura",
+  "name": "Heroic Aura",
+  "tier": 3,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/heroic_aura",
+   "upgrades/mods_weapon/bullet_damage_aura"
+  ]
+ },
+ {
+  "id": "upgrade_infuser",
+  "name": "Infuser",
+  "tier": 4,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/infuser",
+   "upgrades/mods_tech/infuser"
+  ]
+ },
+ {
+  "id": "upgrade_target_stun",
+  "name": "Knockdown",
+  "tier": 3,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/knockdown",
+   "upgrades/mods_tech/knockdown"
+  ]
+ },
+ {
+  "id": "upgrade_magic_carpet",
+  "name": "Magic Carpet",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/magic_carpet",
+   "hud/abilities/kelvin/ice_path"
+  ]
+ },
+ {
+  "id": "upgrade_rocket_booster",
+  "name": "Majestic Leap",
+  "tier": 3,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/majestic_leap",
+   "hud/abilities/lash/lash_death_slam"
+  ]
+ },
+ {
+  "id": "upgrade_metal_skin",
+  "name": "Metal Skin",
+  "tier": 3,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/metal_skin",
+   "upgrades/mods_armor/metal_skin"
+  ]
+ },
+ {
+  "id": "upgrade_mystical_piano",
+  "name": "Mystical Piano",
+  "tier": 5,
+  "category": "Spirit",
+  "icons": [
+   "items/brawl/mystical_piano",
+   "upgrades/mods_tech/knockdown"
+  ]
+ },
+ {
+  "id": "upgrade_nullification_aura",
+  "name": "Nullification Burst",
+  "tier": 5,
+  "category": "Vitality",
+  "icons": [
+   "items/brawl/nullification_aura",
+   "upgrades/mods_armor/bullet_armor_reduction_aura"
+  ]
+ },
+ {
+  "id": "upgrade_phantom_strike",
+  "name": "Phantom Strike",
+  "tier": 4,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/phantom_strike",
+   "upgrades/mods_armor/phantom_strike"
+  ]
+ },
+ {
+  "id": "upgrade_prism_blast",
+  "name": "Prism Blast",
+  "tier": 5,
+  "category": "Spirit",
+  "icons": [
+   "items/brawl/prism_blast",
+   "items/spirit/ethereal_shift"
+  ]
+ },
+ {
+  "id": "upgrade_ability_refresher",
+  "name": "Refresher",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/refresher",
+   "upgrades/mods_tech/refresher_module"
+  ]
+ },
+ {
+  "id": "upgrade_rescue_beam",
+  "name": "Rescue Beam",
+  "tier": 3,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/rescue_beam",
+   "upgrades/mods_tech/medic_beam"
+  ]
+ },
+ {
+  "id": "upgrade_restorative_locket",
+  "name": "Restorative Locket",
+  "tier": 2,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/restorative_locket",
+   "upgrades/mods_armor/restorative_locket"
+  ]
+ },
+ {
+  "id": "upgrade_return_fire",
+  "name": "Return Fire",
+  "tier": 2,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/return_fire",
+   "upgrades/mods_tech/return_fire"
+  ]
+ },
+ {
+  "id": "upgrade_withering_whip",
+  "name": "Rusted Barrel",
+  "tier": 1,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/rusted_barrel",
+   "upgrades/mods_tech/slowing_tech"
+  ]
+ },
+ {
+  "id": "upgrade_discord",
+  "name": "Scourge",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/scourge",
+   "upgrades/mods_tech/rupture"
+  ]
+ },
+ {
+  "id": "upgrade_cloaking_device_active",
+  "name": "Shadow Weave",
+  "tier": 3,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/shadow_weave",
+   "upgrades/mods_utility/cloaking_device"
+  ]
+ },
+ {
+  "id": "upgrade_shrink_ray",
+  "name": "Shrink Ray",
+  "tier": 5,
+  "category": "Spirit",
+  "icons": [
+   "items/brawl/shrink_ray",
+   "upgrades/mods_armor/stimpak"
+  ]
+ },
+ {
+  "id": "upgrade_targeted_silence",
+  "name": "Silence Wave",
+  "tier": 3,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/silence_glyph",
+   "upgrades/mods_weapon/targeted_silence"
+  ]
+ },
+ {
+  "id": "upgrade_containment",
+  "name": "Slowing Hex",
+  "tier": 2,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/slowing_hex",
+   "upgrades/mods_tech/immobilize"
+  ]
+ },
+ {
+  "id": "upgrade_spirit_sap",
+  "name": "Spirit Sap",
+  "tier": 2,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/spirit_sap",
+   "upgrades/mods_tech/focused_silence"
+  ]
+ },
+ {
+  "id": "upgrade_split_shot",
+  "name": "Split Shot",
+  "tier": 2,
+  "category": "Weapon",
+  "icons": [
+   "items/weapon/split_shot",
+   "upgrades/mods_weapon/titanic_magazine"
+  ]
+ },
+ {
+  "id": "upgrade_unstable_concoction",
+  "name": "Unstable Concoction",
+  "tier": 5,
+  "category": "Spirit",
+  "icons": [
+   "items/brawl/unstable_concoction"
+  ]
+ },
+ {
+  "id": "upgrade_unstoppable",
+  "name": "Unstoppable",
+  "tier": 4,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/unstoppable",
+   "upgrades/mods_armor/unstoppable"
+  ]
+ },
+ {
+  "id": "upgrade_surging_power",
+  "name": "Vampiric Burst",
+  "tier": 4,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/vampiric_burst",
+   "upgrades/mods_weapon/vampiric_burst"
+  ]
+ },
+ {
+  "id": "upgrade_aoe_root",
+  "name": "Vortex Web",
+  "tier": 4,
+  "category": "Spirit",
+  "icons": [
+   "items/spirit/vortex_web",
+   "upgrades/mods_tech/area_immobilize"
+  ]
+ },
+ {
+  "id": "upgrade_warp_stone",
+  "name": "Warp Stone",
+  "tier": 3,
+  "category": "Vitality",
+  "icons": [
+   "items/vitality/warp_stone",
+   "upgrades/mods_weapon/warp_stone"
+  ]
+ }
+]
