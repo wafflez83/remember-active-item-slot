@@ -31,6 +31,7 @@ class Panel {
   SetPanelEvent(ev, fn) { this.events[ev] = fn; }
   SetAttributeString() {}
   SetImage(s) { this.src = s; }
+  DeleteAsync() { this.alive = false; if (this.parent) this.parent.kids = this.parent.kids.filter((k) => k !== this); }
   BHasHoverStyle() { return !!this.hoverMark; }
   GetPositionWithinWindow() { return { x: 300, y: 200 }; }
   get actualuiscale_x() { return 1; }
@@ -42,7 +43,7 @@ class Panel {
 }
 
 // One "game session". Pass the same `disk` to simulate restarting the game.
-function makeWorld({ serverBase = 4, accept = true, latency = 0.1, storeUrl = STORE, pageUp = true, disk = {}, keys = ['Z', 'X', 'C', 'V'], menuId = 'ActiveAbilitiesMenu' } = {}) {
+function makeWorld({ nativeGlyphs = false, serverBase = 4, accept = true, latency = 0.1, storeUrl = STORE, pageUp = true, disk = {}, keys = ['Z', 'X', 'C', 'V'], menuId = 'ActiveAbilitiesMenu' } = {}) {
   const top = new Panel('CitadelHudRoot');
   const abil = new Panel('AbilitiesContainer', top);
   const menu = new Panel(menuId, abil);
@@ -86,7 +87,8 @@ function makeWorld({ serverBase = 4, accept = true, latency = 0.1, storeUrl = ST
       const mg = main.FindChildTraverse('MainGlyph'); mg.kids = [];
       const modg = main.FindChildTraverse('ModifierGlyph'); modg.kids = [];
       const key = typeof k === 'string' ? k : k.key;
-      if (k.image) new Panel('MouseButtonImage', new Panel('MouseButton', mg)).style.backgroundImage = `url("s2r://panorama/images/icons/${k.image}.vsvg")`;
+      if (k.image) new Panel('MouseButtonImage', new Panel('MouseButton', mg)).style.backgroundImage = `url("s2r://panorama/images/glyphs/${k.image}.vsvg")`;
+      else if (k.mouseUnreadable) new Panel('MouseButtonImage', new Panel('MouseButton', mg));
       else new Panel('KeyboardLetter', new Panel('KeyboardKey', mg), 'Label').text = key.toLowerCase() === key ? key : key;
       if (k.mod) new Panel('KeyboardLetter', new Panel('KeyboardKey', modg), 'Label').text = k.mod;
     },
@@ -147,7 +149,16 @@ function makeWorld({ serverBase = 4, accept = true, latency = 0.1, storeUrl = ST
     Msg: (m) => w.logs.push(m),
     Schedule: (s, fn) => { const h = { at: w.t + (s || 1 / 60), fn }; w.timers.push(h); return h; },
     CancelScheduled: (h) => { w.timers = w.timers.filter((x) => x !== h); },
-    CreatePanel: (type, parent, id) => { const p = new Panel(id, parent, type); if (type === 'CitadelHTMLPanel') htmlPanel(p); return p; },
+    CreatePanel: (type, parent, id, props) => {
+      const p = new Panel(id, parent, type);
+      p.props = props || {};
+      if (type === 'CitadelHTMLPanel') htmlPanel(p);
+      // The real CitadelBinding builds its glyph tree for a known action; simulate that when asked.
+      if (type === 'CitadelBinding' && nativeGlyphs && /^Item[1-4]$/.test(p.props.action)) {
+        new Panel('KeyboardLetter', new Panel('', new Panel('MainGlyph', new Panel('MainBind', new Panel('KeyboardBindingComponent', p)))), 'Label');
+      }
+      return p;
+    },
     RegisterEventHandler: (ev, panel, fn) => { if (ev === 'HTMLTitle') w.titleHandlers.push({ panel, fn }); },
     RegisterKeyBind: (scope, code, fn) => w.binds.push({ scope, code, fn }),
     DispatchEvent: (ev, cmd) => {
@@ -208,10 +219,12 @@ test('strip shows the keys the player actually bound: letters, mouse buttons, mo
   const w = makeWorld({ disk, keys: ['1', 'q', { mod: 'SHIFT', key: 'F' }, { image: 'mouse_4' }] });
   w.start(); w.openShop(); w.run(1.2);
   w.hover('Warp Stone'); w.run(0.3);
-  assert.deepStrictEqual(w.strip().kids.map((b) => b.kids[0].text), ['1', 'Q', 'SHIFT+F', 'M4']);
+  assert.deepStrictEqual(w.strip().kids.map((b) => b.kids[0].text), ['1', 'Q', 'S+F', 'M4'], 'short labels on buttons');
   w.clickStrip('M4');
   assert.strictEqual(JSON.parse(disk.remember_active_item_slot).p[idOf('Warp Stone')], 3);
-  assert(w.rowButtons('Warp Stone').map((b) => b.kids[0].text).join() === '1,Q,SHIFT+F,M4');
+  assert(w.rowButtons('Warp Stone').map((b) => b.kids[0].text).join() === '1,Q,S+F,M4');
+  w.hover('Warp Stone'); w.run(0.2); w.clickStrip('S+F');
+  assert(w.top.FindChildTraverse('RAISToast').text.includes('SHIFT+F'), 'notices use the full name');
 });
 
 test('rebinding slot 4 from V to K mid-game updates the strip and SLOTS within a moment', () => {
@@ -561,6 +574,30 @@ test('without a save page the intro is skipped (it would otherwise repeat every 
   const w = makeWorld({ storeUrl: '' });
   w.start(); w.openShop(); w.run(0.5);
   assert.strictEqual(w.list().style.visibility, 'collapse');
+});
+
+test('key buttons use the game\'s own key glyphs (actions Item1-Item4) when they render', () => {
+  const w = makeWorld({ nativeGlyphs: true });
+  w.start(); w.openShop(); w.run(1.5);
+  w.hover('Dispel Magic'); w.run(0.2);
+  const btns = w.strip().kids;
+  const glyphs = btns.map((b) => b.kids.find((k) => k.paneltype === 'CitadelBinding'));
+  assert.deepStrictEqual(glyphs.map((g) => g.props.action), ['Item1', 'Item2', 'Item3', 'Item4']);
+  assert(btns.every((b) => b.kids[0].style.visibility === 'collapse'), 'text labels hidden');
+  const row = w.rowButtons('Dispel Magic');
+  assert(row.every((b) => b.kids.some((k) => k.paneltype === 'CitadelBinding')));
+  assert(w.logs.some((l) => /key glyphs: action Item1-4/.test(l)));
+  w.clickStrip('Z');
+});
+
+test('if glyphs don\'t render, buttons keep text; a mouse bind whose image can\'t be read shows M, not wrong text', () => {
+  const w = makeWorld({ keys: ['Z', 'X', 'C', { mouseUnreadable: true }] });
+  w.start(); w.openShop(); w.run(1.5);
+  w.hover('Dispel Magic'); w.run(0.2);
+  assert.deepStrictEqual(w.strip().kids.map((b) => b.kids[0].text), ['Z', 'X', 'C', 'M']);
+  assert(w.strip().kids.every((b) => !b.kids.some((k) => k.paneltype === 'CitadelBinding')), 'failed glyphs removed');
+  w.run(2);
+  assert(w.logs.some((l) => /key glyphs unavailable/.test(l)));
 });
 
 let failed = 0;
